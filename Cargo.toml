@@ -1,0 +1,17 @@
+[package]
+name = "ratatui-alacritty-next"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+bytemuck = { version = "1.25.2", features = ["derive"] }
+glow = "0.17.0"
+ratatui-core = { version = "0.1.2", features = ["std", "scrolling-regions", "underline-color"] }
+swash = "0.2.10"
+web-time = "1.1.0"
+
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+fontdb = "0.24.0"
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+fontdb = { version = "0.24.0", default-features = false, features = ["std"] }
