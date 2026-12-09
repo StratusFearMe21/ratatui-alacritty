@@ -1,5 +1,5 @@
 //! Instanced quads, adapted from Alacritty's GLSL3 text renderer (Apache-2.0).
-use std::{io, rc::Rc};
+use std::{io, sync::Arc};
 
 use bytemuck::{Pod, Zeroable};
 use glow::{Context, HasContext};
@@ -8,13 +8,13 @@ use ratatui_core::layout::Size;
 // Keep partially constructed GL resources owned, including during shader/link errors.
 pub(super) struct Object<T: Copy> {
     pub id: T,
-    gl: Rc<Context>,
+    gl: Arc<Context>,
     delete: unsafe fn(&Context, T),
 }
 
 impl<T: Copy> Object<T> {
     fn new(
-        gl: &Rc<Context>,
+        gl: &Arc<Context>,
         result: Result<T, String>,
         delete: unsafe fn(&Context, T),
     ) -> io::Result<Self> {
@@ -33,7 +33,7 @@ impl<T: Copy> Drop for Object<T> {
 }
 
 pub(super) fn texture(
-    gl: &Rc<Context>,
+    gl: &Arc<Context>,
     width: i32,
     height: i32,
 ) -> io::Result<Object<glow::Texture>> {
@@ -79,7 +79,7 @@ pub(super) struct Surface {
 }
 
 impl Surface {
-    pub fn new(gl: &Rc<Context>, size: Size) -> io::Result<Self> {
+    pub fn new(gl: &Arc<Context>, size: Size) -> io::Result<Self> {
         unsafe {
             let color = texture(gl, size.width.into(), size.height.into())?;
             let fbo = Object::new(gl, gl.create_framebuffer(), Context::delete_framebuffer)?;
@@ -138,7 +138,7 @@ pub(super) struct Pipeline {
 }
 
 impl Pipeline {
-    pub fn new(gl: &Rc<Context>) -> io::Result<Self> {
+    pub fn new(gl: &Arc<Context>) -> io::Result<Self> {
         let version = gl.version();
         let header = if version.is_embedded && version.major >= 3 {
             "#version 300 es\nprecision highp float;\nprecision highp int;\n"

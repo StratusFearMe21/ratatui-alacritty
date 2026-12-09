@@ -1,5 +1,5 @@
 //! Alacritty's row-packed RGBA atlas, adapted to glow and Swash glyph images.
-use std::{io, rc::Rc};
+use std::{io, sync::Arc};
 
 use glow::{Context, HasContext};
 use swash::scale::{
@@ -20,7 +20,7 @@ struct Page {
 }
 
 impl Page {
-    fn new(gl: &Rc<Context>, size: i32) -> io::Result<Self> {
+    fn new(gl: &Arc<Context>, size: i32) -> io::Result<Self> {
         Ok(Self {
             tex: gpu::texture(gl, size, size)?,
             size,
@@ -52,7 +52,7 @@ impl Page {
 pub(super) struct Atlas(Vec<Page>);
 
 impl Atlas {
-    pub fn new(gl: &Rc<Context>) -> io::Result<Self> {
+    pub fn new(gl: &Arc<Context>) -> io::Result<Self> {
         Ok(Self(vec![Page::new(gl, ATLAS_SIZE)?]))
     }
 
@@ -60,7 +60,7 @@ impl Atlas {
         self.0[page].tex.id
     }
 
-    pub fn insert(&mut self, gl: &Rc<Context>, mut image: Image) -> io::Result<Glyph> {
+    pub fn insert(&mut self, gl: &Arc<Context>, mut image: Image) -> io::Result<Glyph> {
         let placement = image.placement;
         let (w, h) = (placement.width as i32, placement.height as i32);
         let [x, y] = match self.0.last_mut().unwrap().reserve(w, h) {

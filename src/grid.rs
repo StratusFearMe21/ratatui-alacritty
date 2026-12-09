@@ -127,11 +127,15 @@ impl Grid {
         }
     }
 
+    fn invalidate(&mut self) {
+        for i in 0..self.slots.len() {
+            self.damage.mark(i);
+        }
+    }
+
     pub fn resize(&mut self, size: Size) {
         if self.size == size {
-            for i in 0..self.slots.len() {
-                self.damage.mark(i);
-            }
+            self.invalidate();
             return;
         }
         let old = std::mem::replace(self, Self::new(size));
@@ -146,6 +150,8 @@ impl Grid {
         self.set_cursor(old.cursor);
         self.cursor_visible = old.cursor_visible;
         self.hidden = old.hidden;
+        // Newly exposed cells must also overwrite any contents of a reused drawable.
+        self.invalidate();
     }
 
     fn erase(&mut self, range: Range<usize>) {

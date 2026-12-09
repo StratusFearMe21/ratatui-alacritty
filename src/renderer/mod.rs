@@ -1,7 +1,7 @@
 mod atlas;
 mod gpu;
 
-use std::{collections::HashMap, io, rc::Rc};
+use std::{collections::HashMap, io, sync::Arc};
 
 use glow::{Context, HasContext};
 use ratatui_core::{
@@ -46,7 +46,7 @@ impl Batch {
 }
 
 pub(crate) struct Renderer {
-    gl: Rc<Context>,
+    pub(super) gl: Arc<Context>,
     pipeline: Pipeline,
     surface: Option<Surface>,
     atlas: Atlas,
@@ -72,7 +72,7 @@ fn prepare_uploads(gl: &Context) {
 }
 
 impl Renderer {
-    pub fn new(gl: Rc<Context>, fonts: Fonts, pixels: Size) -> io::Result<Self> {
+    pub fn new(gl: Arc<Context>, fonts: Fonts, pixels: Size) -> io::Result<Self> {
         let pipeline = Pipeline::new(&gl)?;
         prepare_uploads(&gl);
         let atlas = Atlas::new(&gl)?;
